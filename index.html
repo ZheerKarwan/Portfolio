@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zheer Karwany</title>
+<meta name="description" content="Zheer Karwany: computer scientist in Erbil working on networks, infrastructure and applied AI. Projects, experience and contact.">
+<link rel="preload" href="fonts/bitter-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.hero{padding-block:clamp(40px,7vw,96px) 0}
+.hero h1{font-size:clamp(52px,10.5vw,132px);font-weight:820;letter-spacing:-.03em;line-height:.92;view-transition-name:me}
+.hero .role{font:500 clamp(20px,2.4vw,27px)/1.35 var(--display);max-width:30em;margin:24px 0 0;text-wrap:balance}
+.story{list-style:none;padding:0;margin:26px 0 0;max-width:44em}
+.story li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:11px 0;border-top:1px solid var(--rule)}
+.story li:last-child{border-bottom:1px solid var(--rule)}
+.story span{font-weight:600;color:var(--pencil);font-variant-numeric:tabular-nums}
+.story li:first-child span{color:var(--ink)}
+.story p{margin:0}
+@media(max-width:600px){.story li{grid-template-columns:70px minmax(0,1fr);gap:12px}}
+.hero .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+
+/* 1U patch panel */
+.panel{margin-top:clamp(40px,6vw,72px);display:inline-grid;grid-template-columns:repeat(8,minmax(34px,52px));gap:clamp(6px,1.2vw,14px);
+  padding:16px clamp(14px,2vw,22px) 12px;border-radius:6px;background:linear-gradient(#3A434D,#2A3139);box-shadow:inset 0 1px 0 #ffffff26,0 10px 24px -16px #000a;position:relative;max-width:100%}
+.panel::before,.panel::after{content:"";position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:#1b2026;box-shadow:inset 0 1px 1px #000;translate:0 -50%}
+.panel::before{left:5px}.panel::after{right:5px}
+.port{display:grid;justify-items:center;gap:5px;text-decoration:none;color:#C9D2DA;font:500 11px/1 var(--text)}
+.jack{width:100%;aspect-ratio:1.15;border-radius:3px;background:#0E1216;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff1a;position:relative}
+.jack::before{content:"";position:absolute;left:28%;right:28%;bottom:18%;height:22%;background:#20262c;border-radius:1px}
+.port .led{width:6px;height:6px;border-radius:50%;background:#3b444c}
+.port.on .led{background:#5BE38F;box-shadow:0 0 6px #5BE38F}
+.port.on .jack{background:var(--c);box-shadow:inset 0 -4px 0 #0000002e}
+.port.on .jack::before{background:#ffffffaa;top:22%;bottom:auto;height:20%}
+.port:focus-visible{outline-color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:16px}
+.legend a{text-decoration:none}
+
+.run{position:relative}
+.work{padding-top:clamp(56px,8vw,110px)}
+.proj{position:relative;padding-bottom:clamp(64px,9vw,120px);container-type:inline-size}
+.proj .plug{position:absolute;left:calc(var(--gutter) - 30px);top:calc(.55em - 8px);font-size:clamp(34px,5vw,56px)}
+.proj h2{font-size:clamp(34px,5vw,56px);letter-spacing:-.02em;view-transition-name:var(--vt,none)}
+.proj .sub{font:500 clamp(18px,2vw,21px)/1.35 var(--display);color:var(--pencil);margin:8px 0 0}
+.body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:26px}
+@container (min-width:820px){.body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.flip .body>:first-child{order:2}}
+.body p{margin:0 0 14px;max-width:36em}
+.facts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.facts li{padding-left:22px;position:relative}.facts li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:3px;border-radius:2px;background:var(--c)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.shot{display:block;border-radius:8px;overflow:hidden;border:1.5px solid var(--ink);background:var(--sheet);box-shadow:8px 8px 0 color-mix(in oklab,var(--c) 70%,transparent)}
+.shot img{display:block;width:100%;height:auto}
+.note{font-size:14px;color:var(--pencil);margin-top:14px!important}
+.stamps{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 4px}
+.incidents{background:var(--sheet);border:1.5px solid var(--ink);border-radius:8px;padding:6px 18px 8px;box-shadow:8px 8px 0 color-mix(in oklab,var(--c) 75%,transparent)}
+.incidents h3{font:600 15px/1.3 var(--text);color:var(--pencil);margin:12px 0 4px}
+.incidents ul{margin:0;padding:0;list-style:none}
+.incidents li{padding:14px 0;border-top:1px solid var(--rule)}
+.incidents li:first-child{border-top:0}
+.incidents b{display:block;font-family:var(--display);font-size:18px;line-height:1.3}
+.incidents span{color:var(--pencil);font-size:15.5px}
+
+.cv{background:var(--sheet);border-block:1px solid var(--rule);padding-block:clamp(56px,8vw,100px)}
+.cv h2,.contact h2{font-size:clamp(32px,4.4vw,48px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,64px);margin-top:28px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.job{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:20px 0;border-top:1px solid var(--rule)}
+@media(min-width:600px){.job{grid-template-columns:150px minmax(0,1fr);gap:18px}}
+.job time{color:var(--pencil);font-size:15px;font-weight:500}
+.job h3{font-size:21px}.job .where{color:var(--pencil);font-size:15.5px}.job p{margin:8px 0 0}
+.roles{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin-top:10px}.roles b{font-weight:600}
+.side h3{font:600 16px/1.3 var(--text);color:var(--pencil);margin:0 0 6px}
+.side section+section{margin-top:30px}
+.item{padding:11px 0;border-top:1px solid var(--rule)}.item b{display:block;font-weight:600}.item span{color:var(--pencil);font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chips span{border:1px solid var(--rule);border-radius:5px;padding:3px 9px;font-size:15px;background:var(--paper)}
+
+.contact{padding-block:clamp(56px,8vw,110px)}
+.contact p{max-width:34em;font-size:19px;margin:16px 0 0}
+.mail{display:inline-block;margin-top:26px;font:700 clamp(22px,4vw,44px)/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.contact .more{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;color:var(--pencil)}
+@media(max-width:600px){:root{--gutter:46px}.proj .plug{left:calc(var(--gutter) - 22px);width:17px;height:13px}.panel{grid-template-columns:repeat(8,minmax(0,1fr));width:100%}.port{font-size:10px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap"><a class="me" href="index.html">Zheer Karwany</a>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></div></header>
+
+<main id="main">
+<div class="run wrap" data-run>
+  <svg class="cables" aria-hidden="true"></svg>
+  <section class="hero lane">
+    <h1>Zheer Karwany</h1>
+    <p class="role">Computer scientist working on networks, infrastructure and applied AI. Based in Erbil, Iraq.</p>
+    <ul class="story" aria-label="Career so far">
+      <li><span>Now</span><p>Running my own private cloud at home: 16 containers, zero ports open to the internet. Building machine-learning tools for network security.</p></li>
+      <li><span>2026</span><p>MSc in Computer Science, Comenius University, Bratislava. Research on AI applied to computer networks.</p></li>
+      <li><span>2025–26</span><p>AI Specialist at Quality Unit, AI Workflow Designer at FlowHunt and AI Trainer at Voice of AI.</p></li>
+      <li><span>2022–24</span><p>Design and video at RedCode, and e-commerce catalogue operations at Zubazu, in Erbil.</p></li>
+    </ul>
+    <div class="btns"><a class="btn solid" href="#work">See my work</a><a class="btn" href="mailto:zheershakirbusiness@gmail.com">Email me</a></div>
+
+    <div class="panel" role="group" aria-label="Patch panel: each patched port leads to a project">
+      <a class="port on" href="#homelab" style="--c:var(--yellow)"><span class="jack" data-jack="1"></span><span class="led"></span>1</a>
+      <a class="port on" href="#netsentinel" style="--c:var(--blue)"><span class="jack" data-jack="2"></span><span class="led"></span>2</a>
+      <a class="port on" href="#catalogue" style="--c:var(--red)"><span class="jack" data-jack="3"></span><span class="led"></span>3</a>
+      <span class="port" aria-hidden="true"><span class="jack"></span><span class="led"></span>4</span>
+      <span class="port" aria-hidden="true"><span class="jack"></span><span class="led"></span>5</span>
+      <span class="port" aria-hidden="true"><span class="jack"></span><span class="led"></span>6</span>
+      <span class="port" aria-hidden="true"><span class="jack"></span><span class="led"></span>7</span>
+      <span class="port" aria-hidden="true"><span class="jack"></span><span class="led"></span>8</span>
+    </div>
+    <div class="legend">
+      <a class="tape" href="#homelab" style="--c:var(--yellow);--tilt:-1.5deg"><i></i>1 Homelab</a>
+      <a class="tape" href="#netsentinel" style="--c:var(--blue);--tilt:.8deg"><i></i>2 NetSentinel</a>
+      <a class="tape" href="#catalogue" style="--c:var(--red);--tilt:-.6deg"><i></i>3 Catalogue Cleaner</a>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-label="Projects">
+    <article class="proj lane" id="homelab" style="--c:var(--yellow);--vt:homelab-title">
+      <span class="plug" data-plug="1" aria-hidden="true"></span>
+      <h2>Homelab</h2>
+      <p class="sub">A private cloud in a workstation tower</p>
+      <div class="body">
+        <div>
+          <p>I turned a Dell workstation into a private cloud for my household. It runs media streaming, file storage, a remote-desktop relay and a photo and video library I built myself, with local AI search. Nothing on it is open to the internet: my devices reach it over an encrypted VPN, through private DNS and a reverse proxy.</p>
+          <p>The interesting part is what happened after it went live. Every failure ended with a root cause, a permanent fix, a reboot test and a written post-mortem.</p>
+          <dl class="plate">
+            <div><dt>containers, in 3 Docker Compose projects</dt><dd>16</dd></div>
+            <div><dt>ports open to the internet</dt><dd>0</dd></div>
+            <div><dt>private hostnames</dt><dd>13</dd></div>
+            <div><dt>boot-order fixes, all reboot-tested</dt><dd>3</dd></div>
+          </dl>
+          <div class="stamps"><span class="stamp" style="--tilt:-2deg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Live since spring 2026</span><span class="stamp" style="--tilt:1.5deg">Private by design</span></div>
+          <div class="links"><a class="btn solid" href="homelab.html">Read the full write-up</a></div>
+        </div>
+        <div class="incidents">
+          <h3>Three incidents, each fixed for good</h3>
+          <ul>
+            <li><b>Everything was up, but nothing answered</b><span>Docker started before the VPN interface had its address, so the DNS and proxy containers ran without their ports. A small systemd service now holds Docker until the address exists.</span></li>
+            <li><b>Downloads failed after every reboot</b><span>Docker was starting up to 74 seconds before the media disk mounted. One systemd rule fixed it, and a real power cut later proved it.</span></li>
+            <li><b>An internet outage and two power cuts locked everyone out</b><span>I added a home Wi-Fi fallback and a self-healing service that rebuilds any container that has lost its ports.</span></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj lane flip" id="netsentinel" style="--c:var(--blue)">
+      <span class="plug" data-plug="2" aria-hidden="true"></span>
+      <h2>NetSentinel</h2>
+      <p class="sub">Intrusion detection that catches attacks it was never trained on</p>
+      <div class="body">
+        <div>
+          <p>Two models watch every network connection. A Random Forest recognises known attacks by name. An Isolation Forest, trained only on normal traffic, flags anything it hasn't seen before. Every alert says why it fired, for example "different ports this source touched in the last 60 s: 1,007 (normal 1–35)".</p>
+          <ul class="facts">
+            <li>99.8% of attack traffic flagged, with 1.2% false alarms on normal traffic.</li>
+            <li>I removed DNS tunnelling and data exfiltration from training completely. The classifier alone caught 0% of them, and the second layer caught 87% and 70%.</li>
+            <li>The same pipeline runs on the public UNSW-NB15 dataset, with its label-leaking features removed.</li>
+          </ul>
+          <p class="note">Results come from a simulated 24-hour office network (92,431 flows) that includes hard cases: low-and-slow attacks, and normal traffic that looks suspicious.</p>
+          <div class="links"><a class="btn solid" href="netsentinel/dashboard.html">Open the live demo</a><a class="btn" href="netsentinel/report.html">Read the evaluation</a></div>
+        </div>
+        <a class="shot" href="netsentinel/dashboard.html"><img src="img/netsentinel.jpg" width="1400" height="900" loading="lazy" alt="NetSentinel's live monitor: a 24-hour dial of traffic and alerts beside a feed of alerts, each with the reason it fired"></a>
+      </div>
+    </article>
+
+    <article class="proj lane" id="catalogue" style="--c:var(--red)">
+      <span class="plug" data-plug="3" aria-hidden="true"></span>
+      <h2>Catalogue Cleaner</h2>
+      <p class="sub">Messy shop listings in, clean products out</p>
+      <div class="body">
+        <div>
+          <p>At Zubazu in Erbil, I kept an online electronics catalogue in order by hand. This tool does that work. It reads prices in any format (<code>1.250.000</code>, <code>1250k</code>, <code>$950</code>, <code>د.ع</code>), pulls specs out of free-text titles, merges duplicate listings and catches price typos.</p>
+          <ul class="facts">
+            <li>Listings in the right category went from 61% to 99%. A text classifier only overrules staff when it is at least 80% sure.</li>
+            <li>All 23 price typos were caught, with no false flags, and 617 listings were merged into 460 products.</li>
+            <li>Optional AI-written descriptions are checked: any number that isn't in the real specs gets the text rejected.</li>
+          </ul>
+          <p class="note">Scored against the clean catalogue the messy data was generated from. Cases it can't decide go to a review queue.</p>
+          <div class="links"><a class="btn solid" href="catalogue-cleaner/report.html">Open the report</a></div>
+        </div>
+        <a class="shot" href="catalogue-cleaner/report.html"><img src="img/catalogue-cleaner.jpg" width="1400" height="886" loading="lazy" alt="Catalogue Cleaner report: results shown as shop price tags, with category accuracy up from 61% to 99% and 23 of 23 price typos caught"></a>
+      </div>
+    </article>
+  </section>
+</div>
+
+<section class="cv" id="experience"><div class="wrap"><div class="lane">
+  <h2>Experience and education</h2>
+  <div class="cols">
+    <div>
+      <div class="job"><time>Dec 2025 – Aug 2026</time><div>
+        <h3>AI education and workflow design</h3><div class="where">Concurrent contract roles, Bratislava, Slovakia</div>
+        <div class="roles"><b>Quality Unit</b><span>AI Specialist</span><b>FlowHunt</b><span>AI Workflow Designer</span><b>Voice of AI</b><span>AI Trainer and Curriculum Designer</span></div>
+        <p>At Voice of AI, I designed the syllabuses and teaching content for AI courses: what would be taught, and how the material was organised for learners.</p></div></div>
+      <div class="job"><time>Nov 2023 – Jan 2024</time><div>
+        <h3>RedCode</h3><div class="where">Digital content and design, Erbil</div>
+        <p>Social media graphics, promotional assets and internal branding. Video editing in Premiere Pro and After Effects, plus setting up lighting and sound for shoots.</p></div></div>
+      <div class="job"><time>Sep 2022 – Nov 2022</time><div>
+        <h3>Zubazu</h3><div class="where">E-commerce catalogue operations, Erbil</div>
+        <p>Uploaded, organised and cleaned online product listings. Checked specifications and pricing, and resolved data inconsistencies with the product team.</p></div></div>
+    </div>
+    <div class="side">
+      <section><h3>Education</h3>
+        <div class="item"><b>MSc Computer Science</b><span>Comenius University, Bratislava, 2026. Research focus: AI applied to computer networks.</span></div>
+        <div class="item"><b>BSc Computer Science</b><span>IU International University of Applied Sciences, Germany, 2025</span></div></section>
+      <section><h3>Certifications</h3>
+        <div class="item"><b>Google Cybersecurity Professional Certificate</b><span>Google, on Coursera</span></div>
+        <div class="item"><b>Google AI Essentials</b><span>Google, on Coursera</span></div>
+        <div class="item"><b>The Bits and Bytes of Computer Networking</b><span>Google, on Coursera</span></div></section>
+      <section><h3>Tools I work with</h3><div class="chips">
+        <span>Linux</span><span>Docker and Compose</span><span>systemd</span><span>Tailscale</span><span>Pi-hole and DNS</span><span>Reverse proxies</span>
+        <span>Python</span><span>Bash</span><span>scikit-learn</span><span>pandas</span><span>FastAPI</span><span>React and TypeScript</span><span>Git</span>
+        <span>C and C++</span><span>Java</span><span>Ruby</span><span>Premiere Pro</span><span>After Effects</span></div></section>
+    </div>
+  </div>
+</div></div></section>
+
+<section class="contact" id="contact"><div class="wrap"><div class="lane">
+  <h2>Get in touch</h2>
+  <p>I'm looking for practical roles where I can work with technology, help people use it and keep learning. Networking, infrastructure and applied AI are where I'm strongest.</p>
+  <a class="mail" href="mailto:zheershakirbusiness@gmail.com">zheershakirbusiness@gmail.com</a>
+  <div class="more"><a href="https://www.linkedin.com/in/zheer-shakir-a54913247/">LinkedIn profile</a><span>Erbil, Iraq</span></div>
+</div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>© 2026 Zheer Karwany</span><span>Personal projects. Data in the NetSentinel and Catalogue Cleaner demos is simulated, and labelled as such.</span></div></footer>
+<script src="cables.js"></script>
+</body></html>

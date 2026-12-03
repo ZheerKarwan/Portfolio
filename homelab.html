@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homelab · Zheer Karwany</title>
+<meta name="description" content="How I built and run a private, self-healing home server: 16 containers, zero ports open to the internet, real incidents and their permanent fixes.">
+<link rel="preload" href="fonts/bitter-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+:root{--c:var(--yellow)}
+.run{position:relative}
+.walljack{position:absolute;left:calc(var(--gutter) - 46px);top:clamp(34px,5vw,64px);width:30px;height:38px;border-radius:5px;background:var(--sheet);border:1.5px solid var(--rule);display:grid;place-items:center}
+.walljack span{width:16px;height:14px;border-radius:2px;background:var(--yellow);box-shadow:inset 0 -3px 0 #0003}
+@media(max-width:600px){:root{--gutter:46px}.walljack{left:2px;width:22px;height:30px}.walljack span{width:12px;height:10px}}
+
+.top{padding-block:clamp(36px,6vw,80px) 0}
+.crumb{display:inline-block;color:var(--pencil);font-weight:500;margin-bottom:22px}
+.top h1{font-size:clamp(56px,10vw,120px);font-weight:820;letter-spacing:-.03em;line-height:.92;view-transition-name:homelab-title}
+.top .tag{font:500 clamp(20px,2.4vw,26px)/1.35 var(--display);margin:16px 0 0;max-width:30em}
+.top .intro{font-size:clamp(18px,1.9vw,20px);max-width:36em;margin:22px 0 0}
+.stamps{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 30px}
+.plate{max-width:980px}
+
+.sec{padding-top:clamp(64px,8vw,112px);position:relative}
+.sec>h2{font-size:clamp(30px,4.2vw,46px);letter-spacing:-.015em;max-width:22em}
+.sec>h2::before{content:"";position:absolute;left:calc(var(--lane-1,30px) - 7px);margin-top:.45em;width:14px;height:6px;border-radius:3px;background:var(--ink);opacity:.85}
+.sec .lede{font-size:18px;max-width:38em;margin:14px 0 0;color:var(--pencil)}
+.prose{max-width:38em}.prose p{margin:14px 0 0}
+
+/* requirements */
+.reqs{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;max-width:44em}
+.reqs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:18px}
+.reqs svg{width:24px;height:24px;color:var(--stamp);margin-top:2px}
+
+/* schematic */
+.sheet{margin-top:28px;background:var(--sheet);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.sheet{container-type:inline-size}.diagram{display:grid;grid-template-columns:minmax(0,1fr)}
+.diagram svg{display:block;width:100%;height:auto;font-family:var(--text);align-self:center}
+.node rect{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+.node text{fill:var(--ink);font-size:15px;font-weight:600}
+.node text.small{font-size:12.5px;font-weight:400;fill:var(--pencil)}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible rect,.node:hover rect{stroke:var(--blue);stroke-width:2.5}
+.node.on rect{fill:color-mix(in oklab,var(--yellow) 30%,var(--sheet));stroke-width:2.5}
+.group{fill:none;stroke:var(--pencil);stroke-width:1.2;stroke-dasharray:5 4}
+.glabel{fill:var(--pencil);font-size:12.5px;font-weight:500}
+.wire{fill:none;stroke:var(--pencil);stroke-width:2;stroke-linecap:round}
+.wire.lan{stroke-dasharray:3 6}
+.wire.on{stroke:var(--yellow);stroke-width:5;stroke-dasharray:12 9;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-21}}
+@media(prefers-reduced-motion:reduce){.wire.on{animation:none;stroke-dasharray:none}}
+.wlabel{fill:var(--pencil);font-size:12px}
+.side{border-top:1.5px solid var(--ink);background:var(--sheet);padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+@container (min-width:760px){.side{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:end}.side h3{grid-column:1}.side p{grid-column:1;max-width:44em}.side .stepper{grid-column:2;grid-row:1/3;margin:0;padding:0}}
+.side h3{font-size:21px}.side p{margin:0}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.stepper button{font:600 15px var(--text);min-height:44px;padding:0 14px;border-radius:7px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer}
+.stepper button.solid{background:var(--ink);color:var(--paper)}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper output{color:var(--pencil);font-size:14px;margin-left:auto}
+.hint{font-size:14px;color:var(--pencil);margin:10px 0 0}
+
+/* boot chain */
+.boot{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;counter-reset:b;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sheet)}
+.boot li{counter-increment:b;padding:16px 16px 18px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0;position:relative}
+.boot li::before{content:counter(b);display:block;font:700 26px/1 var(--display);color:var(--pencil);margin-bottom:8px}
+.boot b{display:block;font-weight:600}.boot span{color:var(--pencil);font-size:15px}
+
+/* case studies */
+.cases{margin-top:28px;display:grid;gap:14px;max-width:980px}
+.case{background:var(--sheet);border:1.5px solid var(--ink);border-radius:10px}
+.case summary{list-style:none;cursor:pointer;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.case summary::-webkit-details-marker{display:none}
+.case summary h3{font-size:clamp(20px,2.4vw,24px)}
+.case summary .one{grid-column:1;color:var(--pencil);font-size:16px}
+.case summary .tog{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:transform .2s}
+.case[open] summary .tog{transform:rotate(45deg)}
+.case summary .tog::before{content:"+";font:600 22px/1 var(--text);margin-top:-2px}
+.case .in{padding:0 20px 22px;display:grid;gap:4px}
+.case dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 22px}
+@container (min-width:720px){.case dl{grid-template-columns:130px minmax(0,1fr)}}
+.case dt{font-weight:600;padding-top:10px}.case dd{margin:0;padding-top:10px;max-width:44em}
+@container (min-width:720px){.case dt,.case dd{border-top:1px solid var(--rule)}}
+.case .stamp{justify-self:start;margin-top:14px}
+.cases-wrap{container-type:inline-size}
+.small-fixes{max-width:980px;margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.small-fixes h3{font-size:20px}.small-fixes p{margin:8px 0 0}
+
+/* sub-project */
+.sub{margin-top:28px;max-width:1040px;border:1.5px solid var(--ink);border-radius:12px;background:var(--sheet);padding:clamp(18px,3vw,32px);box-shadow:10px 10px 0 color-mix(in oklab,var(--yellow) 75%,transparent)}
+.sub .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px;margin-top:22px}
+.sub h3{font-size:19px}.sub ul{margin:8px 0 0;padding-left:18px}.sub li{margin:4px 0}
+.sub .plate{margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.chips span{border:1px solid var(--rule);border-radius:5px;padding:3px 9px;font-size:15px;background:var(--paper)}
+
+/* stack + hardware */
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px 34px;margin-top:28px;max-width:1040px}
+.stack h3{font:600 16px/1.3 var(--text);color:var(--pencil)}
+.stack ul{list-style:none;padding:0;margin:8px 0 0}.stack li{padding:7px 0;border-top:1px solid var(--rule)}
+.hw{margin:30px 0 0;max-width:820px;display:grid;grid-template-columns:minmax(0,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sheet)}
+.hw div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:12px 16px;border-top:1px solid var(--rule)}
+.hw div:first-child{border-top:0}
+@media(min-width:640px){.hw div{grid-template-columns:150px minmax(0,1fr);gap:16px}}
+.hw dt{font-weight:600}.hw dd{margin:0}
+
+/* ops */
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px 40px;margin-top:26px;max-width:1040px}
+.ops h3{font-size:20px}.ops p{margin:8px 0 0}
+.phases{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px;max-width:1040px;counter-reset:p}
+.phases li{counter-increment:p;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border:1.5px solid var(--ink);border-radius:99px;background:var(--sheet);font-weight:500}
+.phases li::before{content:counter(p);width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 13px/1 var(--text)}
+
+/* timeline */
+.tl{list-style:none;padding:0;margin:28px 0 0;max-width:900px}
+.tl li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:14px 0;border-top:1px solid var(--rule)}
+@media(min-width:640px){.tl li{grid-template-columns:140px minmax(0,1fr);gap:20px}}
+.tl time{font-weight:600}.tl li.next time{color:var(--pencil)}
+
+.road{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 30px;max-width:1040px}
+.road li{padding-left:22px;position:relative}.road li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:3px;border:2px solid var(--pencil)}
+.road b{display:block}
+
+.cta{padding-block:clamp(70px,9vw,120px) clamp(60px,8vw,100px);position:relative}
+.cta .plug{position:absolute;left:calc(var(--gutter) - 30px);top:calc(clamp(70px,9vw,120px) + .55em - 8px);font-size:clamp(28px,4vw,44px)}
+@media(max-width:600px){.cta .plug{left:calc(var(--gutter) - 22px);width:17px;height:13px}}
+.cta h2{font-size:clamp(28px,4vw,44px);max-width:20em}
+.cta p{font-size:18px;max-width:36em;margin:14px 0 22px}
+.cta .btns{display:flex;flex-wrap:wrap;gap:10px}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap"><a class="me" href="index.html">Zheer Karwany</a>
+<nav aria-label="Main"><a href="index.html#work" aria-current="page">Work</a><a href="index.html#experience">Experience</a><a href="index.html#contact">Contact</a></nav></div></header>
+
+<main id="main">
+<div class="run wrap" data-run>
+<svg class="cables" aria-hidden="true"></svg>
+<span class="walljack" aria-hidden="true"><span data-jack="1"></span></span>
+
+<section class="top lane">
+  <a class="crumb" href="index.html#homelab">All projects</a>
+  <h1>Homelab</h1>
+  <p class="tag">A private, self-healing home server. 16 containers, zero ports open to the internet.</p>
+  <p class="intro">It started as "run Jellyfin at home" and turned into a small, carefully run platform: 16 containers in 3 Docker Compose projects on Ubuntu, reachable only through a Tailscale mesh VPN. Private DNS and a reverse proxy give every service a clean hostname without opening a single port on my router. Along the way I've debugged boot-order race conditions, a Docker networking failure after power loss, a lockout during an internet outage, and malware hiding in an automated download pipeline. Each one ended with a permanent, tested fix and a written post-mortem.</p>
+  <div class="stamps">
+    <span class="stamp" style="--tilt:-2deg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Live since spring 2026, used daily</span>
+    <span class="stamp" style="--tilt:1.2deg">Private by design</span>
+    <span class="stamp" style="--tilt:-.8deg">Designed, built and run by me</span>
+  </div>
+  <dl class="plate">
+    <div><dt>containers, in 3 Compose projects</dt><dd>16</dd></div>
+    <div><dt>ports open to the internet</dt><dd>0</dd></div>
+    <div><dt>private hostnames, no wildcard</dt><dd>13</dd></div>
+    <div><dt>boot-order fixes, reboot-tested</dt><dd>3</dd></div>
+    <div><dt>releases of my own app</dt><dd>5</dd></div>
+    <div><dt>runbooks in the docs vault</dt><dd>13</dd></div>
+  </dl>
+</section>
+
+<section class="sec lane" aria-labelledby="goal">
+  <h2 id="goal">What I set out to build</h2>
+  <p class="lede">I wanted my own streaming, file storage and photo library instead of paying for several subscriptions and handing personal files to other companies. These were my hard requirements:</p>
+  <ul class="reqs">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>Nothing exposed to the public internet: no router port forwards and no rented server. Only my own devices get in, over an encrypted VPN.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>Clean, memorable addresses under my own domain instead of IP addresses and port numbers, and still private.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>It survives power cuts and reboots without me fixing anything by hand.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>It stays usable on home Wi-Fi when the internet is down.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>Every change is backed up, reversible and written down.</span></li>
+  </ul>
+</section>
+
+<section class="sec lane" aria-labelledby="arch">
+  <h2 id="arch">How it fits together</h2>
+  <p class="lede">Select any part of the diagram to see what it does, or follow one request from my phone to a service and back.</p>
+  <div class="sheet"><div class="diagram">
+    <svg id="schematic" role="group" aria-label="Architecture diagram of the homelab"></svg>
+    <div class="side" aria-live="polite">
+      <h3 id="pTitle">Follow a request</h3>
+      <p id="pText">Press "Start" to follow what happens when I open one of my services, step by step.</p>
+      <div class="stepper"><button type="button" id="prev" disabled>Back</button><button type="button" id="next" class="solid">Start</button><output id="count"></output></div>
+    </div>
+  </div></div>
+  <p class="hint">Solid lines travel through the VPN. The dotted line is the home Wi-Fi fallback, which only reaches the web interfaces.</p>
+</section>
+
+<section class="sec lane" aria-labelledby="bootseq">
+  <h2 id="bootseq">What happens when the power comes back</h2>
+  <p class="lede">Each step waits for the one before it. Every one of these ordering rules is a systemd rule I added after a real incident.</p>
+  <ol class="boot">
+    <li><b>Media disk mounts</b><span>Docker may not start before it</span></li>
+    <li><b>Encrypted archive unlocks</b><span>or the app refuses to start</span></li>
+    <li><b>VPN interface gets its address</b><span>waits up to 30 s, never blocks boot</span></li>
+    <li><b>Docker starts</b><span>with everything it depends on ready</span></li>
+    <li><b>All 16 containers come up</b><span>no manual restarts</span></li>
+    <li><b>Port check runs</b><span>at 2 minutes, then every 10 minutes</span></li>
+  </ol>
+</section>
+
+<section class="sec lane cases-wrap" aria-labelledby="incidents">
+  <h2 id="incidents">Incidents, root causes and permanent fixes</h2>
+  <p class="lede">These are real incidents from my troubleshooting log. Each one is written up as symptom, diagnosis, root cause, fix, verification and rollback.</p>
+  <div class="cases">
+    <details class="case" name="case" open>
+      <summary><h3>Everything was up, but nothing answered</h3><span class="one">After a reboot, every private hostname stopped working</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>After a reboot, none of my private hostnames worked, though direct access still did. The DNS and proxy containers both reported <code>Up (healthy)</code>.</dd>
+        <dt>Root cause</dt><dd>A boot-order race. Docker started before the VPN interface had its address. The DNS and proxy containers bind to that exact address, so Docker silently failed to publish their ports: running, but deaf. A plain restart doesn't retry the binding; only recreating the container does.</dd>
+        <dt>Fix</dt><dd>A small systemd <code>oneshot</code> service that waits for the VPN interface to get an address (at most 30 s, and it fails open so it can never hang boot), plus a drop-in that makes <code>docker.service</code> wait for it.</dd>
+        <dt>Result</dt><dd>The VPN address now appears 2 seconds into boot and Docker starts at 4 seconds. Every port binds correctly on every boot.</dd>
+      </dl><span class="stamp">Verified by reboot test</span></div>
+    </details>
+    <details class="case" name="case">
+      <summary><h3>Downloads failed after every reboot</h3><span class="one">Containers were looking at an empty folder instead of the media disk</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>After a reboot, every new download errored and new media never appeared in the library, even after manual scans.</dd>
+        <dt>Root cause</dt><dd>The same family of race, with a different resource. Docker started 58 to 74 seconds before the media hard drive finished mounting, so five containers bind-mounted the empty mountpoint and never saw the real disk.</dd>
+        <dt>Fix</dt><dd>A systemd drop-in with <code>RequiresMountsFor=</code>, so Docker starts only after the disk is mounted. The mount itself didn't need to change.</dd>
+        <dt>Result</dt><dd>Docker now starts 5 seconds after the disk instead of 74 seconds before it. A real power cut later confirmed it: every container recovered with no restarts and no manual steps.</dd>
+      </dl><span class="stamp">Verified by reboot test and a real power cut</span></div>
+    </details>
+    <details class="case" name="case">
+      <summary><h3>An internet outage and two power cuts locked everyone out</h3><span class="one">The server was on, but nobody at home could open anything</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>In November 2026 the home internet went down, then the power failed twice. On home Wi-Fi nobody could open any app, even though the server was running.</dd>
+        <dt>Root cause</dt><dd>Two of them. First, a design gap: everything was VPN-only, and the VPN needs the internet, so after an offline boot the VPN interface never got its address and Docker couldn't publish anything. Second, a Docker failure mode: after the unclean shutdown, Docker threw away "stale" network sandboxes, and five containers came back <code>Up</code> with no network and no published ports. <code>docker restart</code> didn't fix it.</dd>
+        <dt>Fix</dt><dd>Three layers. The 10 web interfaces now also listen on the home network, while DNS, the proxy, the archive and remote desktop stay VPN-only, a deliberate and documented trade-off. The kernel setting <code>ip_nonlocal_bind</code> lets containers bind the VPN address before it exists and start serving the moment it appears. And a self-healing <code>docker-port-heal</code> timer compares each container's configured ports with what is actually published, and recreates any service that has lost them.</dd>
+        <dt>Result</dt><dd>Verified both on home Wi-Fi and over the VPN. I also disconnected a container from its network on purpose, and the heal service restored it automatically.</dd>
+      </dl><span class="stamp">Verified by a deliberate failure test</span></div>
+    </details>
+    <details class="case" name="case">
+      <summary><h3>Malware disguised as media files</h3><span class="one">Fake downloads that extension filters couldn't catch</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>Fake releases started appearing in the automated download pipeline for episodes that hadn't aired yet. They were named correctly but contained Windows executables, malware droppers. The system grabbed them, and I had to clean them up by hand.</dd>
+        <dt>Root cause</dt><dd>The pipeline trusted names and file extensions. Nothing looked at what a file actually was.</dd>
+        <dt>Fix</dt><dd>Two layers. First, configuration: release filters, higher minimum file sizes per quality, a 2-hour grab delay so genuine releases can win, automatic fail-and-blocklist on executable content, and a download-client rule that never writes executable or script files to disk. Then one slipped through with no file extension at all. So I wrote a queue janitor in Python, standard library only, on a 15-minute systemd timer. It inspects completed downloads at the file-header level (<code>MZ</code> means a Windows executable, even when it's renamed to <code>.mkv</code>), checks that a real video file exists, and removes, blocklists and re-searches junk or stalled items. Real videos are left alone and flagged for me to review, and the janitor does nothing at all if the media disk isn't mounted.</dd>
+        <dt>Result</dt><dd>Tested against a bare executable, a folder with only text files and an executable disguised as <code>.mkv</code>. All three were caught, and a real video passed. Fakes no longer block the queue.</dd>
+      </dl><span class="stamp">Verified against disguised test files</span></div>
+    </details>
+    <details class="case" name="case">
+      <summary><h3>Encryption that can't leak</h3><span class="one">A problem caught in planning, before it could happen</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>Four containers mount the whole media disk. If I had unlocked the encrypted archive inside that path, the decrypted files would have been visible inside all four of them.</dd>
+        <dt>Root cause</dt><dd>Where the decrypted view lives matters as much as the encryption itself. I also found a gotcha: changing ownership of a gocryptfs mount root changes the encrypted folder's permissions.</dd>
+        <dt>Fix</dt><dd>Only the encrypted data stays on the media path. The decrypted view is mounted somewhere else entirely, with the root locked down and per-folder access below it. The empty mountpoint is immutable, so if unlocking fails, the app refuses to start rather than writing unencrypted data.</dd>
+        <dt>Result</dt><dd>From inside the other containers, running as their real users rather than root, the archive is invisible and access is denied.</dd>
+      </dl><span class="stamp">Verified from inside each container</span></div>
+    </details>
+    <details class="case" name="case">
+      <summary><h3>Private DNS that doesn't break public DNS</h3><span class="one">Clean private names without shadowing my real website or email</span><span class="tog" aria-hidden="true"></span></summary>
+      <div class="in"><dl>
+        <dt>Problem</dt><dd>My private records weren't being served, and I needed internal names under the same domain as my public website and email.</dd>
+        <dt>Root cause</dt><dd>Pi-hole v6 silently ignores the classic <code>dnsmasq.d</code> config folder.</dd>
+        <dt>Fix</dt><dd>I moved the records into Pi-hole's new native config, set through environment variables in Compose. I chose explicit records over a wildcard, so internal names never shadow public ones, and Tailscale split DNS sends only my domain's lookups to Pi-hole.</dd>
+        <dt>Result</dt><dd>Private names resolve only on my devices, and everything else uses each device's normal resolver. One debugging lesson I documented: on Windows, <code>nslookup</code> bypasses the split-DNS rules the browser uses, so it "fails" while everything actually works.</dd>
+      </dl><span class="stamp">Verified with the right tools, now documented</span></div>
+    </details>
+  </div>
+  <div class="small-fixes">
+    <div><h3>New media without manual scans</h3><p>File change notifications are unreliable across Docker bind mounts for hardlinks and atomic moves. The library managers now call Jellyfin's API to rescan the exact path on every import, with real-time monitoring kept as a backup.</p></div>
+    <div><h3>Drifting subtitles, fixed at scale</h3><p>I measured the drift with ffsubsync and ruled out the player. The cause was embedded subtitle tracks that didn't match the files. I scripted Bazarr's API to fetch the best match for all 327 episodes: 327 succeeded, 0 failed. The lesson I wrote down: try the tool's obvious fix before deep diagnosis.</p></div>
+  </div>
+</section>
+
+<section class="sec lane" aria-labelledby="library">
+  <h2 id="library">A photo and video library I built for it</h2>
+  <p class="lede">A private alternative to Google Photos for my own files. It runs only on my server, with its own AI, deployed as a separate Docker Compose project from Git-tagged releases.</p>
+  <div class="sub">
+    <div class="grid">
+      <div><h3>Uploads and viewing</h3><ul>
+        <li>Resumable, chunked, parallel uploads (tus) from any device, including folder upload and the phone's share sheet</li>
+        <li>Exact duplicates skipped automatically</li>
+        <li>A custom video player with scrub previews, resume position and A–B loop, plus photo zoom and pan</li></ul></div>
+      <div><h3>Local AI, nothing leaves the server</h3><ul>
+        <li>Search by description and "more like this" with CLIP ViT-L/14</li>
+        <li>Face detection and grouping with InsightFace: name a group once, and every future match is tagged</li>
+        <li>Near-duplicate finder, scene detection, tag suggestions and a daily recommendations feed</li>
+        <li>Models download from pinned revisions and are sha256-verified</li></ul></div>
+      <div><h3>Video and security</h3><ul>
+        <li>ffmpeg with VAAPI hardware encoding on the Intel GPU, shared with Jellyfin, with automatic CPU fallback</li>
+        <li>PIN login hashed with argon2, lockout and rate limiting, httpOnly sessions and auto-lock</li>
+        <li>Served over HTTPS with a valid certificate through Tailscale Serve, so it installs as an app</li></ul></div>
+      <div><h3>How I ship it</h3><ul>
+        <li>Before each release: a consistent SQLite backup, the previous source kept for one-step rollback, migrations, then a health check on all three access paths</li>
+        <li>A nightly database backup timer</li>
+        <li>The build fails if any ML import breaks</li></ul></div>
+    </div>
+    <dl class="plate">
+      <div><dt>tagged releases, v0.1.0 to v0.5.0</dt><dd>5</dd></div>
+      <div><dt>backend tests (pytest)</dt><dd>41</dd></div>
+      <div><dt>per image analysed, on CPU</dt><dd>~0.6 s</dd></div>
+      <div><dt>CPU when idle (63 MB RAM)</dt><dd>0.2%</dd></div>
+    </dl>
+    <div class="chips"><span>Python 3.12</span><span>FastAPI</span><span>SQLite (WAL)</span><span>ONNX Runtime</span><span>CLIP</span><span>InsightFace</span><span>ffmpeg and VAAPI</span><span>React 19</span><span>TypeScript</span><span>Vite</span><span>TanStack Query</span><span>PWA</span><span>Docker</span><span>gocryptfs</span></div>
+  </div>
+</section>
+
+<section class="sec lane" aria-labelledby="stackh">
+  <h2 id="stackh">What it runs on</h2>
+  <div class="stack">
+    <div><h3>OS and platform</h3><ul><li>Ubuntu Server 26.04 LTS</li><li>Docker Engine 29 and Compose v5, bind mounts only</li><li>systemd services, timers, drop-ins and mount units</li></ul></div>
+    <div><h3>Networking and security</h3><ul><li>Tailscale mesh VPN, the only way in</li><li>Tailscale split DNS and Pi-hole v6</li><li>Nginx Proxy Manager, routing by hostname</li><li>gocryptfs encryption that fails closed</li><li>Ports bound to specific interfaces, never 0.0.0.0</li></ul></div>
+    <div><h3>Services</h3><ul><li>Jellyfin with hardware transcoding and 12+ plugins</li><li>Library management, download automation and Bazarr subtitles</li><li>Seerr, so the household can request what to watch</li><li>Copyparty file sharing for camera and drone backups</li><li>Homarr dashboard and a RustDesk remote-desktop relay</li></ul></div>
+    <div><h3>Automation and tooling</h3><ul><li>Bash and Python (standard library) scripts, including the queue janitor</li><li>6+ custom systemd services and timers: backups, disk health, janitor, port-heal, boot ordering</li><li>Git and a private GitHub repo for the docs</li><li>Obsidian for runbooks and the architecture canvas</li><li>Claude Code with custom skills, over SSH</li></ul></div>
+  </div>
+  <dl class="hw">
+    <div><dt>Machine</dt><dd>Dell Precision Tower 3420, a workstation repurposed as a server</dd></div>
+    <div><dt>CPU</dt><dd>Intel Xeon E3-1245 v6, 4 cores and 8 threads at 3.7 GHz</dd></div>
+    <div><dt>GPU</dt><dd>Intel HD Graphics P630, used for hardware video transcoding</dd></div>
+    <div><dt>Memory</dt><dd>60 GB RAM, plus 8 GB swap</dd></div>
+    <div><dt>Storage</dt><dd>512 GB NVMe SSD for the system and app configs, and a 4 TB HDD for media and files</dd></div>
+    <div><dt>Disk health</dt><dd>Automated weekly SMART self-tests on both drives</dd></div>
+  </dl>
+</section>
+
+<section class="sec lane" aria-labelledby="runh">
+  <h2 id="runh">How I run it</h2>
+  <div class="ops">
+    <div><h3>Documentation as code</h3><p>The whole homelab is described in a Git-versioned Obsidian vault of 30+ notes: 13 per-service runbooks, an append-only change log, a troubleshooting log, a prioritised risk backlog, an emergency recovery plan, maintenance checklists and an architecture canvas.</p></div>
+    <div><h3>Change discipline</h3><p>Every config edit starts with a timestamped backup and a validation (<code>docker compose config -q</code>). It is applied to one service at a time, verified, and written down with its rollback command.</p></div>
+    <div><h3>Backups and health</h3><p>Nightly config backups briefly stop the stacks for consistent database snapshots, about 20 seconds, and keep 30 archives. The library's database gets its own nightly backup. Secrets are deliberately left out of every backup.</p></div>
+    <div><h3>AI-assisted operations, with guardrails</h3><p>I run the server with Claude Code, an AI agent, over SSH, under an operating policy I wrote. Read-only checks and low-risk changes run directly. Anything touching the firewall, DNS, mounts, volumes, reboots or secrets needs my approval of the exact command. The agent does much of the typing. I designed the system, the guardrails and the workflow, and I own every decision.</p></div>
+  </div>
+  <p class="lede" style="margin-top:30px">My "add a new app" workflow, one of the custom skills I built for the agent:</p>
+  <ol class="phases">
+    <li>Understand the app</li><li>Read-only pre-check</li><li>Written plan</li><li>Apply, with backups</li><li>Verify the neighbours still work</li><li>Document</li><li>Commit</li>
+  </ol>
+</section>
+
+<section class="sec lane" aria-labelledby="tlh">
+  <h2 id="tlh">Timeline</h2>
+  <ol class="tl">
+    <li><time>Spring 2026</time><span>Server built: Ubuntu and a Docker media stack, a dashboard and file sharing.</span></li>
+    <li><time>May 2026</time><span>Full audit and a documentation vault in Git. Every service locked to VPN-only. Scheduled backups with retention, and weekly disk health tests.</span></li>
+    <li><time>May 2026</time><span>Private domain access with Pi-hole, Nginx Proxy Manager and Tailscale split DNS: clean hostnames, still zero exposure.</span></li>
+    <li><time>Jun 2026</time><span>Survived the first unplanned power loss with no data loss. Fixed subtitles for 327 episodes through the API.</span></li>
+    <li><time>Aug–Sep 2026</time><span>Found two boot-order race conditions and fixed them permanently with systemd. Automatic library refresh through Jellyfin's API.</span></li>
+    <li><time>Sep 2026</time><span>A malware-resistant download pipeline, plus my own Python queue janitor that checks file headers, not names.</span></li>
+    <li><time>Oct 2026</time><span>Self-hosted RustDesk relay. Encrypted storage, and my photo and video library shipped through 5 releases. A real power cut: recovered on its own.</span></li>
+    <li><time>Nov 2026</time><span>An internet outage and two power cuts led to the home Wi-Fi fallback and the self-healing port service.</span></li>
+    <li class="next"><time>Next</time><span>HTTPS everywhere, a UPS, off-site backups, monitoring and alerts.</span></li>
+  </ol>
+</section>
+
+<section class="sec lane" aria-labelledby="nexth">
+  <h2 id="nexth">What's next</h2>
+  <ul class="road">
+    <li><b>HTTPS for every hostname</b>A wildcard certificate through ACME DNS-01, imported into the reverse proxy. Already designed, rollout pending.</li>
+    <li><b>Power resilience</b>A UPS, and power-on after AC loss in the BIOS.</li>
+    <li><b>3-2-1 backups</b>A second disk and an off-site copy.</li>
+    <li><b>Pinned image versions</b>Instead of <code>latest</code>.</li>
+    <li><b>Tighter access control</b>Host firewall rules and per-device VPN access lists.</li>
+    <li><b>Monitoring and alerts</b>Push notifications for failed timers, disk health and container restarts.</li>
+  </ul>
+</section>
+
+<section class="cta lane" aria-labelledby="ctah">
+  <span class="plug" data-plug="1" aria-hidden="true" style="--c:var(--yellow)"></span>
+  <h2 id="ctah">Ask me about the outage that taught me to design for offline</h2>
+  <p>I'm happy to walk through any of these incidents in more depth, or how I'd run something similar for a team.</p>
+  <div class="btns"><a class="btn solid" href="mailto:zheershakirbusiness@gmail.com">Email me</a><a class="btn" href="index.html#work">See my other projects</a></div>
+</section>
+</div>
+</main>
+<footer class="foot"><div class="wrap"><span>© 2026 Zheer Karwany</span><span>Addresses, hostnames and other private details are left out on purpose.</span></div></footer>
+<script src="cables.js"></script>
+<script src="homelab.js"></script>
+</body></html>
